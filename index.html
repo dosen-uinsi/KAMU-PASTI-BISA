@@ -489,7 +489,7 @@ const LINKS = {
   'TKP-06-DRILL-09': '',
   'TKP-06-DRILL-10': '',
   'TRYOUT-01': 'https://dosen-uinsi.github.io/TO-01/',
-  'TRYOUT-02': '',
+  'TRYOUT-02': 'https://dosen-uinsi.github.io/01-TIU/',
   'TRYOUT-03': '',
   'TRYOUT-04': '',
   'TRYOUT-05': '',
@@ -562,7 +562,7 @@ async function isAdmin(text){
 }
 async function rpc(name,arg){
  if(name==='login'&&await isAdmin(arg))return {ok:true,token:'admin',links:LINKS};
- if(typeof google!=='undefined'&&google.script&&google.script.run){const result=await serverCall(name,arg);if(result.ok)result.links={...LINKS,...(result.links||{})};return result;}
+ if(typeof google!=='undefined'&&google.script&&google.script.run){const result=await serverCall(name,arg);if(result.ok){result.links={...LINKS,...(result.links||{})};if(!validURL(result.links['TRYOUT-02']))result.links['TRYOUT-02']=LINKS['TRYOUT-02'];}return result;}
  if(name==='logout')return {ok:true};
  if(name==='restoreSession'||name!=='login')return {ok:false};
  if(DEMO_MODE)return arg==='DEMO2026'?{ok:true,token:'demo',links:LINKS}:{ok:false,message:'Password demo tidak sesuai.'};
@@ -590,13 +590,14 @@ function render(){let html='';const sub=SUBJECTS.find(s=>s.id===view.sub);if(DEM
  else if(view.page==='subject'&&sub){html+=crumbs(sub)+hero(sub.id,sub.name,sub.desc)+heading('Pilih submateri',sub.topics.length+' materi tersedia');html+='<div class="grid topic-grid">'+sub.topics.map((t,i)=>`<button class="card" data-action="topic:${sub.id}:${i}"><span class="index">${pad(i+1)}</span><span><h3>${escapeHTML(t)}</h3><p>Super Trik · Drilling Soal</p></span><span class="arrow">›</span></button>`).join('')+'</div>';}
  else if(view.page==='topic'&&sub&&sub.topics[view.topic]){html+=crumbs(sub,view.topic)+hero(sub.id,sub.topics[view.topic],'Pilih metode belajar yang ingin Anda gunakan.')+heading('Metode belajar','Dua jenis latihan, masing-masing 10 paket.');html+='<div class="grid module-grid">'+card(`slots:${sub.id}:${view.topic}:SUPER`,icons.SUPER,'tiu','Super Trik','10 materi strategi dan cara cepat')+card(`slots:${sub.id}:${view.topic}:DRILL`,icons.DRILL,'twk','Drilling Soal','10 paket latihan soal')+'</div>';}
  else if(view.page==='slots'&&sub&&sub.topics[view.topic]){const title=view.type==='SUPER'?'Super Trik':'Drilling Soal';html+=crumbs(sub,view.topic,title)+hero(sub.id+' · '+sub.topics[view.topic],title,'Pilih paket yang ingin Anda pelajari.')+heading('Daftar paket','10 paket · Tautan diatur oleh admin.');html+=slotGrid(title,n=>`${sub.id}-${pad(view.topic+1)}-${view.type}-${pad(n)}`);}
- else if(view.page==='tryout'){html+=crumbs(null,null,'Try Out SKD')+hero('Simulasi SKD','Try Out SKD','Latihan gabungan TIU, TWK, dan TKP.')+heading('Paket try out','10 paket · Tautan diatur oleh admin.');html+=slotGrid('Try Out SKD',n=>'TRYOUT-'+pad(n));}else{view={page:'home'};return render();}
+ else if(view.page==='tryout'){html+=crumbs(null,null,'Try Out SKD')+hero('Simulasi SKD','Try Out SKD','Simulasi gabungan TIU, TWK, dan TKP serta latihan khusus TIU.')+heading('Paket try out','10 paket · Tautan diatur oleh admin.');html+=slotGrid('Try Out SKD',n=>'TRYOUT-'+pad(n));}else{view={page:'home'};return render();}
  const parent={subject:'home',tryout:'home',topic:'sub:'+view.sub,slots:`topic:${view.sub}:${view.topic}`}[view.page];
  if(parent)html=`<button type="button" class="back-btn" data-action="${parent}">‹ Kembali</button>`+html;
  $('content').innerHTML=html;}
 function validURL(s){try{const u=new URL(s);return u.protocol==='https:'||u.protocol==='http:';}catch(e){return false;}}
 // Nama khusus tombol paket. Paket tanpa nama memakai nama bawaan.
 const SLOT_NAMES={
+ 'TRYOUT-02':'Latihan TIU — 100 Soal',
  'TIU-04-SUPER-01':'Perkalian Bersusun',
  'TIU-04-SUPER-02':'Pembagian Bersusun',
  'TIU-04-SUPER-03':'Mengubah Pecahan Campuran',
